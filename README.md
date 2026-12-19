@@ -22,7 +22,7 @@
 | 免费资源库 `#/resources` | 51 个精选免费资源（官方文件 / B 站视频 / 课程 / 教材 / 工具 / 数据），按类型、方向、阶段筛选，可搜索、可收藏 |
 | 我的作战室 `#/workspace` | 准备度、路径进度、学习足迹、AI 使用日志（导出 `Report on Use of AI` 草稿）、39 项论文自查、25 页预算器、学习笔记、JSON 备份 |
 
-全站支持 `Ctrl/⌘ + K` 或 `/` 搜索，浅色 / 深色主题，移动端适配，打印清单。
+全站支持 `Ctrl/⌘ + K` 或 `/` 搜索，**日间 / 夜间双模式 × 暖纸 / 森林 / 海军蓝 / 极夜四套配色**（顶栏或侧边栏切换，选择保存在本机），移动端适配，打印清单。
 
 ---
 
@@ -57,16 +57,16 @@ python -m http.server 8765
 
 ```text
 .
-├── index.html                  # 应用外壳：侧边栏、顶栏、搜索弹窗、页脚
+├── index.html                  # 应用外壳：侧边栏、顶栏、主题面板、搜索弹窗、页脚
 ├── 404.html                    # GitHub Pages 404 回退
 ├── assets/
-│   ├── css/style.css           # 设计系统（变量、组件、响应式、打印、暗色主题）
+│   ├── css/style.css           # 设计系统（配色令牌、组件、响应式、打印、明暗模式）
 │   ├── data/2026_MCM_Problem_C_Data.csv
 │   ├── js/
-│   │   ├── app.js              # 哈希路由、导航、倒计时、主题、全站搜索
+│   │   ├── app.js              # 哈希路由、导航、倒计时、主题面板、全站搜索
 │   │   ├── store.js            # localStorage 状态与统计（路径进度、连续天数、准备度）
 │   │   ├── ui.js               # 图标、toast、复制/下载、倒计时快照、进度环
-│   │   ├── data/               # 内容数据层（site / tracks / paths / resources / papers / ai / checklist）
+│   │   ├── data/               # 内容数据层（site / themes / tracks / paths / resources / papers / ai / checklist）
 │   │   └── pages/              # 8 个页面模块（render + mount）
 │   └── papers/                 # 2025–2026 原题 PDF、2025 C O 奖论文 PDF
 └── .github/workflows/pages.yml # 推送 main 自动部署 GitHub Pages
@@ -81,6 +81,13 @@ python -m http.server 8765
 - **改 AI 边界 / 模板 / 小测**：`assets/js/data/ai.js`。
 
 进度存储键为 `mcm2027_state_v1`。修改数据结构时请在 `store.js` 的 `load()` 中做向后兼容合并。
+
+### 主题与配色
+
+- 顶栏右侧的配色按钮（移动端为调色盘图标）或侧边栏底部按钮可打开「主题与配色」面板：切换 **日间 / 夜间**，以及 **暖纸 Warm Paper / 森林 Forest / 海军蓝 Navy / 极夜 Midnight** 四套配色。
+- 实现方式：`<html>` 上的 `data-theme`（`light` / `dark`）× `data-palette`（`paper` / `forest` / `navy` / `midnight`）驱动 `assets/css/style.css` 顶部的 CSS 变量块；组件只引用语义令牌（`--bg` `--surface` `--ink` `--accent` `--teal` `--gold` `--panel-*` `--nav-*` `--chart-1..8` 等），派生色用 `color-mix()` 计算，因此新增组件无需关心具体配色。
+- 选择写入 `localStorage`（`theme` / `palette` 字段），刷新、跨页面保持；`重置全部` 不会重置主题与配色。
+- 新增配色：在 `assets/css/style.css` 复制一组 `[data-palette="xxx"]` 与 `[data-palette="xxx"][data-theme="dark"]` 令牌块，并在 `assets/js/data/themes.js` 的 `PALETTES` 追加 `{ id, name, en, desc, swatch, meta }` 即可，切换面板与 `theme-color` 会自动出现。
 
 ---
 

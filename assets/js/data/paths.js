@@ -9,7 +9,7 @@ export const PATHS = [
     level: '零基础 / 第一次参赛',
     summary: '先跑通一次从读题到提交的完整闭环。14 天后你不一定“很强”，但会知道每个环节该做什么、缺什么、下一步补什么。',
     outcome: '产出：一份 3 页小论文、一份摘要页、一次 AI 使用日志、一份个人补强清单。',
-    accent: '#C8553D',
+    accent: 'var(--accent)',
     days: [
       {
         label: '第 1 天', theme: '规则与定位',
@@ -126,7 +126,7 @@ export const PATHS = [
     level: '有基础 / 目标 M 奖以上',
     summary: '按“基础—三题—数据与不确定性—全真模拟—表达与提交”推进。适合已经跑通一次小项目、想提高论文完整度与获奖档位的团队。',
     outcome: '产出：2 次限时模拟、1 篇完整 25 页论文、1 套团队协作与提交 SOP。',
-    accent: '#1F6F78',
+    accent: 'var(--teal)',
     weeks: [
       {
         label: '第 1 周', theme: '规则、流程与团队',
@@ -200,7 +200,7 @@ export const PATHS = [
     level: '全队适用',
     summary: '最后 72 小时不学新模型。只做三件事：把规则变成肌肉记忆，把模板和工具调试到可用，把睡眠和提交风险管好。',
     outcome: '产出：可用的论文模板、已核对的注册信息、团队分工与提交 SOP、充足睡眠。',
-    accent: '#B9852E',
+    accent: 'var(--gold)',
     phases: [
       {
         label: 'T-72h', theme: '规则与信息',

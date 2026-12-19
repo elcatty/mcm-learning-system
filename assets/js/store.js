@@ -19,6 +19,7 @@ const DEFAULT_STATE = {
   planCheck: {},
   pageBudget: defaultBudget(),
   theme: 'light',
+  palette: 'paper',
   activity: {},
   lastVisit: null,
   createdAt: null,
@@ -161,11 +162,15 @@ export const Store = {
     emit();
   },
   setTheme(theme) {
-    state.theme = theme;
+    state.theme = theme === 'dark' ? 'dark' : 'light';
+    emit();
+  },
+  setPalette(palette) {
+    state.palette = String(palette || 'paper');
     emit();
   },
   resetAll() {
-    state = { ...DEFAULT_STATE, pageBudget: defaultBudget(), createdAt: new Date().toISOString(), theme: state.theme };
+    state = { ...DEFAULT_STATE, pageBudget: defaultBudget(), createdAt: new Date().toISOString(), theme: state.theme, palette: state.palette };
     emit();
   },
   exportJSON() {

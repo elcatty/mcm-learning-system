@@ -191,13 +191,13 @@ export function render() {
   <section class="section">
     <div class="card card--ink" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;">
       <div style="max-width:680px;">
-        <div class="card__label" style="color:#F29A84;">NEXT STEP</div>
-        <h2 style="font-family:var(--font-serif);font-size:26px;line-height:1.3;color:#fff;margin:6px 0;">规则看完了，接下来选一条路。</h2>
+        <div class="card__label" style="color:var(--panel-accent);">NEXT STEP</div>
+        <h2 style="font-family:var(--font-serif);font-size:26px;line-height:1.3;color:var(--panel-ink);margin:6px 0;">规则看完了，接下来选一条路。</h2>
         <p style="font-size:13.5px;">先做 3 分钟选题诊断，或者直接进入 14 天启动路径。不要停在“我再看看”。</p>
       </div>
       <div class="btn-row">
         <a class="btn btn--accent btn--lg" href="#/tracks">${icon('compass', 16)} 选题诊断</a>
-        <a class="btn btn--ghost btn--lg" href="#/paths" style="color:#F4EFE4;border-color:rgba(255,255,255,.3);">${icon('route', 16)} 14 天路径</a>
+        <a class="btn btn--ghost btn--lg" href="#/paths" style="color:var(--panel-ink);border-color:color-mix(in srgb, var(--panel-ink) 32%, transparent);">${icon('route', 16)} 14 天路径</a>
       </div>
     </div>
   </section>

@@ -3,8 +3,9 @@ import { SITE, NAV, PAGE_META } from './data/site.js';
 import { TRACKS } from './data/tracks.js';
 import { PAPERS } from './data/papers.js';
 import { RESOURCES } from './data/resources.js';
+import { PALETTES, PALETTE_MAP, DEFAULT_PALETTE } from './data/themes.js';
 import { Store } from './store.js';
-import { icon, esc, contestSnapshot, countdownParts } from './ui.js';
+import { icon, esc, toast, contestSnapshot, countdownParts } from './ui.js';
 
 import * as home from './pages/home.js';
 import * as start from './pages/start.js';
@@ -23,9 +24,14 @@ const menuBtn = document.getElementById('menuBtn');
 const searchModal = document.getElementById('searchModal');
 const searchInput = document.getElementById('searchInput');
 const searchResults = document.getElementById('searchResults');
+const themePanel = document.getElementById('themePanel');
+const paletteBtnTop = document.getElementById('paletteBtnTop');
+const paletteBtnSide = document.getElementById('paletteBtnSide');
+const paletteBtnLabel = document.getElementById('paletteBtnLabel');
 
 let currentRoute = null;
 let lastPhase = null;
+let lastThemeKey = '';
 let searchHits = [];
 let searchIndex = 0;
 
@@ -104,15 +110,89 @@ function renderRoute() {
   if (main) main.focus({ preventScroll: true });
 }
 
+/* ── 主题与配色 ───────────────────────────────────────────────────────── */
+function currentTheme() {
+  const st = Store.get();
+  return {
+    mode: st.theme === 'dark' ? 'dark' : 'light',
+    palette: PALETTE_MAP[st.palette] ? st.palette : DEFAULT_PALETTE,
+  };
+}
+
+function buildThemePanel() {
+  if (!themePanel) return;
+  themePanel.innerHTML = `
+    <div class="theme-panel__head">
+      <div><strong>主题与配色</strong><span>明暗模式 + 四套配色，选择会保存在本机</span></div>
+      <button class="theme-panel__close" type="button" data-theme-close aria-label="关闭主题面板">${icon('x', 14)}</button>
+    </div>
+    <div class="theme-panel__modes" role="group" aria-label="明暗模式">
+      <button class="theme-mode" type="button" data-theme-mode="light" aria-pressed="false">${icon('sun', 15)} 日间</button>
+      <button class="theme-mode" type="button" data-theme-mode="dark" aria-pressed="false">${icon('moon', 15)} 夜间</button>
+    </div>
+    <div class="theme-panel__label">配色方案 · PALETTE</div>
+    <div class="theme-panel__grid" id="themePaletteGrid">
+      ${PALETTES.map((p) => `
+        <button class="palette-opt" type="button" data-palette-option="${p.id}" aria-pressed="false" title="${esc(p.desc)}">
+          <span class="palette-opt__swatch" aria-hidden="true">${p.swatch.map((c) => `<i style="background:${c}"></i>`).join('')}</span>
+          <span><span class="palette-opt__name">${esc(p.name)}</span><span class="palette-opt__en">${esc(p.en)}</span></span>
+          <span class="palette-opt__check" aria-hidden="true">${icon('check', 12)}</span>
+        </button>`).join('')}
+    </div>
+    <p class="theme-panel__hint">${icon('checkCircle', 13)} 已自动保存到 localStorage，刷新后保持</p>`;
+}
+
+function syncThemePanel() {
+  if (!themePanel) return;
+  const { mode, palette } = currentTheme();
+  themePanel.querySelectorAll('[data-theme-mode]').forEach((b) => {
+    const on = b.dataset.themeMode === mode;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+  themePanel.querySelectorAll('[data-palette-option]').forEach((b) => {
+    const on = b.dataset.paletteOption === palette;
+    b.classList.toggle('is-active', on);
+    b.setAttribute('aria-pressed', String(on));
+  });
+}
+
+function openThemePanel() {
+  if (!themePanel) return;
+  syncThemePanel();
+  themePanel.classList.add('is-open');
+  themePanel.setAttribute('aria-hidden', 'false');
+  paletteBtnTop?.setAttribute('aria-expanded', 'true');
+  paletteBtnSide?.setAttribute('aria-expanded', 'true');
+}
+function closeThemePanel() {
+  if (!themePanel) return;
+  themePanel.classList.remove('is-open');
+  themePanel.setAttribute('aria-hidden', 'true');
+  paletteBtnTop?.setAttribute('aria-expanded', 'false');
+  paletteBtnSide?.setAttribute('aria-expanded', 'false');
+}
+function toggleThemePanel() {
+  if (themePanel?.classList.contains('is-open')) closeThemePanel(); else openThemePanel();
+}
+
 function applyTheme() {
-  const theme = Store.get().theme === 'dark' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = theme;
-  const ic = icon(theme === 'dark' ? 'sun' : 'moon', 16);
+  const { mode, palette } = currentTheme();
+  lastThemeKey = `${mode}|${palette}`;
+  const root = document.documentElement;
+  root.dataset.theme = mode;
+  root.dataset.palette = palette;
+  const ic = icon(mode === 'dark' ? 'sun' : 'moon', 16);
   const sideBtn = document.getElementById('themeBtnSide');
   const topBtn = document.getElementById('themeBtnTop');
-  if (sideBtn) sideBtn.innerHTML = ic;
+  if (sideBtn) { sideBtn.innerHTML = ic; sideBtn.title = mode === 'dark' ? '切换到日间模式' : '切换到夜间模式'; }
   if (topBtn) topBtn.innerHTML = ic;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#080F1A' : '#101A2E');
+  if (paletteBtnSide) paletteBtnSide.innerHTML = icon('palette', 16);
+  const pal = PALETTE_MAP[palette];
+  if (paletteBtnLabel) paletteBtnLabel.textContent = pal.name;
+  paletteBtnTop?.setAttribute('aria-label', `配色主题：${pal.name}（${mode === 'dark' ? '夜间' : '日间'}），点击切换`);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', pal.meta[mode]);
+  syncThemePanel();
 }
 function toggleTheme() {
   Store.setTheme(Store.get().theme === 'dark' ? 'light' : 'dark');
@@ -212,6 +292,30 @@ backdrop.addEventListener('click', closeSidebar);
 document.getElementById('searchBtn').addEventListener('click', openSearch);
 document.getElementById('themeBtnSide').addEventListener('click', toggleTheme);
 document.getElementById('themeBtnTop').addEventListener('click', toggleTheme);
+paletteBtnTop?.addEventListener('click', (e) => { e.stopPropagation(); toggleThemePanel(); });
+paletteBtnSide?.addEventListener('click', (e) => { e.stopPropagation(); toggleThemePanel(); });
+themePanel?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-theme-close]')) { closeThemePanel(); return; }
+  const modeBtn = e.target.closest('[data-theme-mode]');
+  if (modeBtn) {
+    Store.setTheme(modeBtn.dataset.themeMode);
+    applyTheme();
+    return;
+  }
+  const palBtn = e.target.closest('[data-palette-option]');
+  if (palBtn) {
+    const id = palBtn.dataset.paletteOption;
+    if (!PALETTE_MAP[id]) return;
+    Store.setPalette(id);
+    applyTheme();
+    toast(`已切换配色：${PALETTE_MAP[id].name} · ${Store.get().theme === 'dark' ? '夜间' : '日间'}`, 'success');
+  }
+});
+document.addEventListener('click', (e) => {
+  if (!themePanel?.classList.contains('is-open')) return;
+  if (themePanel.contains(e.target) || e.target.closest('#paletteBtnTop') || e.target.closest('#paletteBtnSide')) return;
+  closeThemePanel();
+});
 searchModal.addEventListener('click', (e) => {
   if (e.target.closest('[data-search-close]')) closeSearch();
   const internal = e.target.closest('[data-search-internal]');
@@ -233,7 +337,7 @@ searchInput.addEventListener('keydown', (e) => {
 document.addEventListener('keydown', (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
   else if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) { e.preventDefault(); openSearch(); }
-  else if (e.key === 'Escape') { closeSearch(); closeSidebar(); }
+  else if (e.key === 'Escape') { closeSearch(); closeSidebar(); closeThemePanel(); }
 });
 window.addEventListener('hashchange', () => { closeSearch(); renderRoute(); });
 
@@ -244,7 +348,12 @@ const sideRepo = document.getElementById('sideRepo');
 const footerRepo = document.getElementById('footerRepo');
 if (sideRepo) sideRepo.href = repoUrl;
 if (footerRepo) footerRepo.href = repoUrl;
+buildThemePanel();
 applyTheme();
+Store.subscribe(() => {
+  const { mode, palette } = currentTheme();
+  if (`${mode}|${palette}` !== lastThemeKey) applyTheme();
+});
 renderRoute();
 setInterval(updateCountdown, 1000);
 

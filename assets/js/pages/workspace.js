@@ -15,7 +15,7 @@ const TABS = [
   { id: 'budget', label: '页数预算', icon: 'file' },
   { id: 'notes', label: '学习笔记', icon: 'pen' },
 ];
-const BUDGET_COLORS = ['#C8553D', '#D98E5F', '#B9852E', '#8A9A5B', '#1F6F78', '#3E8E9A', '#4A7FB5', '#6B6FA8', '#8C6BA8', '#B56B8A', '#7A8B99', '#A39A8B'];
+const BUDGET_COLORS = Array.from({ length: 8 }, (_, i) => `var(--chart-${i + 1})`);
 
 function rerender() { window.dispatchEvent(new Event('hashchange')); }
 

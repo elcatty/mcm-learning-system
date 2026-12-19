@@ -181,13 +181,13 @@ export function render() {
     <section class="section">
       <div class="card card--ink" style="display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;">
         <div style="max-width:720px;">
-          <div class="card__label" style="color:#F29A84;">PRACTICE</div>
-          <h2 style="font-family:var(--font-serif);font-size:25px;line-height:1.3;color:#fff;margin:6px 0;">现在就用一次：让 AI 攻击你的假设</h2>
+          <div class="card__label" style="color:var(--panel-accent);">PRACTICE</div>
+          <h2 style="font-family:var(--font-serif);font-size:25px;line-height:1.3;color:var(--panel-ink);margin:6px 0;">现在就用一次：让 AI 攻击你的假设</h2>
           <p style="font-size:13.5px;">先写下你的 3 条假设，复制“魔鬼代言人”模板，把 AI 的批评转成验证待办，然后立刻记进 AI 日志——从第一次使用开始就养成可审计的习惯。</p>
         </div>
         <div class="btn-row">
           <button class="btn btn--accent btn--lg" type="button" data-copy-id="prompt-p_devil">${icon('copy', 16)} 复制模板</button>
-          <a class="btn btn--ghost btn--lg" href="#/workspace/ai" style="color:#F4EFE4;border-color:rgba(255,255,255,.3);">${icon('pen', 16)} 打开 AI 日志</a>
+          <a class="btn btn--ghost btn--lg" href="#/workspace/ai" style="color:var(--panel-ink);border-color:color-mix(in srgb, var(--panel-ink) 32%, transparent);">${icon('pen', 16)} 打开 AI 日志</a>
         </div>
       </div>
     </section>

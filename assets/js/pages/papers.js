@@ -46,7 +46,7 @@ function detailHTML(p) {
         <h2>${esc(p.title)}</h2>
         <div class="paper-detail__cn">${esc(p.titleCn)}</div>
         <p class="paper-detail__one">${esc(p.oneLine)}</p>
-        <div class="chip-row" style="margin-top:12px;position:relative;z-index:1;">${p.tags.map((t) => `<span class="chip" style="border-color:${TRACK_COLOR[p.track]}55;color:${TRACK_COLOR[p.track]};">${esc(t)}</span>`).join('')}</div>
+        <div class="chip-row" style="margin-top:12px;position:relative;z-index:1;">${p.tags.map((t) => `<span class="chip" style="border-color:color-mix(in srgb, ${TRACK_COLOR[p.track]} 38%, transparent);color:${TRACK_COLOR[p.track]};">${esc(t)}</span>`).join('')}</div>
         <div class="paper-detail__actions">
           <a class="btn btn--accent btn--sm" href="${esc(p.pdf)}" target="_blank" rel="noopener">${icon('file', 14)} 阅读原题 PDF</a>
           ${p.data ? `<a class="btn btn--soft btn--sm" href="${esc(p.data)}" download>${icon('download', 14)} 下载数据 CSV</a>` : (p.officialData ? `<a class="btn btn--soft btn--sm" href="${esc(p.officialData)}" target="_blank" rel="noopener">${icon('download', 14)} 官方数据 ZIP</a>` : '')}
