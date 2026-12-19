@@ -1,0 +1,15 @@
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+
+# 依赖与构建（本项目零构建，保留以防误提交）
+node_modules/
+dist/
+
+# 临时文件
+*.log
+*.tmp
